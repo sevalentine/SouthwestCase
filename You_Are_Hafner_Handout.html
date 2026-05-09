@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Are Hafner — BWI Decision Cascade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1A2D6E;
+    --navy-deep: #0F1B47;
+    --red: #E31837;
+    --gold: #F4A41B;
+    --cream: #FBF6EC;
+    --paper: #F4EDD9;
+    --ink: #1A1A1A;
+    --ink-soft: #4A4A4A;
+    --stamp: #B8242F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { background: var(--cream); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background-image:
+      radial-gradient(ellipse at top, rgba(244, 164, 27, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom, rgba(26, 45, 110, 0.06) 0%, transparent 50%),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 80px,
+        rgba(26, 45, 110, 0.015) 80px,
+        rgba(26, 45, 110, 0.015) 81px
+      );
+    min-height: 100vh;
+    padding: 32px 16px 64px;
+  }
+
+  /* Background grain */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+    opacity: 0.06;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* HEADER */
+  .preflight {
+    text-align: center;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .preflight-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--navy);
+    color: var(--gold);
+    padding: 6px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  .preflight-banner::before,
+  .preflight-banner::after {
+    content: '✈';
+    font-size: 14px;
+  }
+
+  .preflight-banner::after { transform: scaleX(-1); }
+
+  .preflight h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(34px, 6vw, 56px);
+    line-height: 1.05;
+    color: var(--navy);
+    letter-spacing: -0.02em;
+  }
+
+  .preflight h1 em {
+    color: var(--red);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .preflight .subtitle {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    margin-top: 12px;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .preflight .meta {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--navy);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    flex-wrap: wrap;
+  }
+
+  .preflight .meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .preflight .meta strong {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* INTRO */
+  .intro {
+    background: white;
+    border: 2px solid var(--navy);
+    padding: 22px 26px;
+    margin-bottom: 36px;
+    position: relative;
+    box-shadow: 6px 6px 0 var(--navy);
+  }
+
+  .intro::before {
+    content: 'YOUR ITINERARY';
+    position: absolute;
+    top: -10px; left: 22px;
+    background: var(--cream);
+    padding: 0 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--navy);
+    font-weight: 700;
+  }
+
+  .intro p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .intro p + p { margin-top: 10px; }
+
+  .intro strong { color: var(--red); font-weight: 700; }
+
+  /* BOARDING PASS */
+  .pass {
+    background: white;
+    border-radius: 4px;
+    margin-bottom: 36px;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    box-shadow:
+      0 1px 0 rgba(0,0,0,0.05),
+      0 4px 20px rgba(26, 45, 110, 0.12),
+      0 12px 40px rgba(26, 45, 110, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .pass:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 1px 0 rgba(0,0,0,0.05),
+      0 6px 24px rgba(26, 45, 110, 0.15),
+      0 16px 48px rgba(26, 45, 110, 0.1);
+  }
+
+  /* Perforation */
+  .pass::before {
+    content: '';
+    position: absolute;
+    left: calc(100% - 200px);
+    top: 0; bottom: 0;
+    width: 0;
+    border-left: 2px dashed var(--navy);
+    opacity: 0.3;
+    z-index: 2;
+  }
+
+  .pass::after {
+    content: '';
+    position: absolute;
+    left: calc(100% - 200px);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px; height: 24px;
+    background: var(--cream);
+    border-radius: 50%;
+    z-index: 3;
+  }
+
+  .pass-main {
+    padding: 28px;
+    position: relative;
+  }
+
+  .pass-stub {
+    background: var(--navy);
+    color: white;
+    padding: 28px 20px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pass-stub::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    width: 24px; height: 24px;
+    background: var(--cream);
+    border-radius: 50%;
+  }
+
+  /* Stub barcode */
+  .barcode {
+    display: flex;
+    gap: 1px;
+    height: 36px;
+    margin-top: 14px;
+    align-items: stretch;
+  }
+
+  .barcode span {
+    flex: 1;
+    background: white;
+  }
+
+  /* Decision header */
+  .pass-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed rgba(26, 45, 110, 0.25);
+    margin-bottom: 18px;
+  }
+
+  .flight-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .flight-num strong {
+    display: block;
+    font-size: 13px;
+    color: var(--navy);
+    margin-top: 3px;
+    letter-spacing: 0.1em;
+  }
+
+  .pass-stamp {
+    border: 2px solid var(--stamp);
+    color: var(--stamp);
+    padding: 4px 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    transform: rotate(-3deg);
+    text-transform: uppercase;
+    opacity: 0.85;
+  }
+
+  .pass h2 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1.15;
+    color: var(--navy);
+    margin-bottom: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .pass-route {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding: 12px 0;
+  }
+
+  .route-airport {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+  }
+
+  .route-airport small {
+    display: block;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 400;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    margin-top: 2px;
+    text-transform: uppercase;
+  }
+
+  .route-line {
+    height: 1px;
+    background: var(--navy);
+    position: relative;
+    opacity: 0.3;
+  }
+
+  .route-line::before {
+    content: '✈';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 0 8px;
+    font-size: 16px;
+    color: var(--red);
+    opacity: 1;
+  }
+
+  .scenario-box {
+    background: var(--paper);
+    border-left: 4px solid var(--gold);
+    padding: 14px 16px;
+    margin-bottom: 22px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .scenario-box strong {
+    color: var(--navy);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* Options */
+  .options {
+    display: grid;
+    gap: 10px;
+  }
+
+  .option {
+    display: flex;
+    align-items: stretch;
+    border: 2px solid var(--navy);
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .option:hover {
+    transform: translateX(4px);
+    box-shadow: -4px 4px 0 var(--gold);
+  }
+
+  .option-letter {
+    background: var(--navy);
+    color: white;
+    width: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    transition: background 0.2s ease;
+  }
+
+  .option-body {
+    padding: 14px 18px;
+    flex: 1;
+  }
+
+  .option-action {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .option-detail {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  /* Selected state */
+  .option.selected {
+    background: var(--navy);
+  }
+
+  .option.selected .option-letter {
+    background: var(--gold);
+    color: var(--navy);
+  }
+
+  .option.selected .option-action,
+  .option.selected .option-detail {
+    color: white;
+  }
+
+  .option.selected::after {
+    content: '✓ BOARDED';
+    position: absolute;
+    top: 8px; right: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+  }
+
+  /* Stub content */
+  .stub-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stub-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.1;
+  }
+
+  .stub-vote {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin: 8px 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .stub-vote.empty {
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 36px;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  /* SUMMARY */
+  .summary {
+    background: var(--navy);
+    color: white;
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+
+  .summary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        135deg,
+        transparent,
+        transparent 30px,
+        rgba(244, 164, 27, 0.04) 30px,
+        rgba(244, 164, 27, 0.04) 31px
+      );
+    pointer-events: none;
+  }
+
+  .summary-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .summary h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 22px;
+    position: relative;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .summary-box {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(244, 164, 27, 0.3);
+    padding: 16px 14px;
+    text-align: center;
+  }
+
+  .summary-box .num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .summary-box .vote {
+    font-family: 'Playfair Display', serif;
+    font-size: 44px;
+    font-weight: 900;
+    line-height: 1;
+    color: white;
+    margin-bottom: 6px;
+    transition: color 0.2s ease;
+  }
+
+  .summary-box .vote.empty { color: rgba(255,255,255,0.2); font-style: italic; }
+
+  .summary-box .label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.3;
+  }
+
+  .pattern-readout {
+    background: rgba(244, 164, 27, 0.08);
+    border-left: 3px solid var(--gold);
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: white;
+    position: relative;
+  }
+
+  .pattern-readout strong {
+    color: var(--gold);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    display: block;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  /* RESET BTN */
+  .reset {
+    margin-top: 18px;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.7);
+    padding: 8px 14px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .reset:hover {
+    background: var(--gold);
+    color: var(--navy);
+    border-color: var(--gold);
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 48px;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    line-height: 1.8;
+  }
+
+  .footer .team {
+    color: var(--navy);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .pass {
+      grid-template-columns: 1fr;
+    }
+    .pass::before, .pass::after { display: none; }
+    .pass-stub {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+    }
+    .pass-stub::before {
+      top: 0; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .stub-vote { font-size: 44px; margin: 0; }
+    .barcode { width: 100%; height: 28px; }
+    .summary-grid { grid-template-columns: 1fr; gap: 12px; }
+    .pass h2 { font-size: 22px; }
+    .pass-route { gap: 10px; }
+    .route-airport { font-size: 18px; }
+  }
+
+  /* Page-load animation */
+  .pass, .intro, .summary, .preflight {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  }
+  .preflight { animation-delay: 0.05s; }
+  .intro { animation-delay: 0.18s; }
+  .pass:nth-of-type(1) { animation-delay: 0.30s; }
+  .pass:nth-of-type(2) { animation-delay: 0.42s; }
+  .pass:nth-of-type(3) { animation-delay: 0.54s; }
+  .summary { animation-delay: 0.66s; }
+
+  @keyframes rise {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  .stub-vote:not(.empty) {
+    animation: pulse 0.4s ease-out;
+  }
+
+  /* Print-friendly */
+  @media print {
+    body { background: white; padding: 0; }
+    body::before { display: none; }
+    .pass, .intro, .summary, .preflight { animation: none; opacity: 1; transform: none; }
+    .pass { break-inside: avoid; }
+    .reset { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header class="preflight">
+    <div class="preflight-banner">Preflight Briefing · Operations Management</div>
+    <h1>You Are <em>Hafner</em></h1>
+    <p class="subtitle">A 3-Decision Boarding Cascade · Southwest at BWI · 2001</p>
+    <div class="meta">
+      <span><strong>FLIGHT</strong> SW-2001</span>
+      <span><strong>STATION</strong> BWI</span>
+      <span><strong>DATE</strong> 09 MAY 2026</span>
+      <span><strong>GATE</strong> 1</span>
+    </div>
+  </header>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <p>Welcome aboard. For the next ~15 minutes, <strong>you are Matt Hafner</strong> — station manager at Southwest's largest, fastest-growing, and most operationally fragile East Coast station.</p>
+    <p>You'll face <strong>three real decisions</strong> during our presentation. Tap your choice on each boarding pass below as we go. Your itinerary will fill in at the bottom — and we'll see if you flew the same route we did.</p>
+  </div>
+
+  <!-- DECISION 1 -->
+  <article class="pass" data-decision="1">
+    <div class="pass-main">
+      <div class="pass-header">
+        <div class="flight-num">
+          DECISION 1 OF 3
+          <strong>SW-110 · 18:47 EST</strong>
+        </div>
+        <div class="pass-stamp">Theory of Constraints</div>
+      </div>
+
+      <h2>Hold or release Flight 110?</h2>
+
+      <div class="pass-route">
+        <div class="route-airport">ORD<small>22 min late</small></div>
+        <div class="route-line"></div>
+        <div class="route-airport" style="text-align:right;">BWI<small>3 connections at risk</small></div>
+      </div>
+
+      <div class="scenario-box">
+        <strong>The Situation</strong>
+        It's 6:47 PM on a Tuesday. Flight 110 inbound from Chicago is 22 minutes late. You have 18 connecting passengers on it bound for 3 different outbound flights. Holding any of those outbounds delays 100+ ready passengers and ripples 4 hours into the network.
+      </div>
+
+      <div class="options">
+        <button class="option" data-choice="A">
+          <span class="option-letter">A</span>
+          <span class="option-body">
+            <span class="option-action">Release on time</span>
+            <span class="option-detail">All outbounds depart on schedule. The 18 connectors miss their flights — rebook them.</span>
+          </span>
+        </button>
+        <button class="option" data-choice="B">
+          <span class="option-letter">B</span>
+          <span class="option-body">
+            <span class="option-action">Hold for connections</span>
+            <span class="option-detail">Hold the outbounds 8–10 min to protect the connections. Accept the system-wide ripple.</span>
+          </span>
+        </button>
+        <button class="option" data-choice="C">
+          <span class="option-letter">C</span>
+          <span class="option-body">
+            <span class="option-action">Escalate to Dallas</span>
+            <span class="option-detail">Hand the call to Ops Control. Let the network-wide view decide based on system impact.</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <aside class="pass-stub">
+      <div>
+        <div class="stub-label">Passenger</div>
+        <div class="stub-value">M. Hafner</div>
+        <div class="stub-label">Your Vote</div>
+        <div class="stub-vote empty" data-vote-display="1">—</div>
+      </div>
+      <div>
+        <div class="stub-label">Boarding</div>
+        <div class="barcode" aria-hidden="true">
+          <span style="opacity:1"></span><span style="opacity:0.3"></span><span style="opacity:1"></span><span style="opacity:0.5"></span><span style="opacity:1"></span><span style="opacity:0.2"></span><span style="opacity:0.8"></span><span style="opacity:1"></span><span style="opacity:0.4"></span><span style="opacity:1"></span><span style="opacity:0.6"></span><span style="opacity:0.9"></span><span style="opacity:1"></span><span style="opacity:0.3"></span><span style="opacity:0.7"></span>
+        </div>
+      </div>
+    </aside>
+  </article>
+
+  <!-- DECISION 2 -->
+  <article class="pass" data-decision="2">
+    <div class="pass-main">
+      <div class="pass-header">
+        <div class="flight-num">
+          DECISION 2 OF 3
+          <strong>HR-200 · AUGUST</strong>
+        </div>
+        <div class="pass-stamp">Sand-Cone Model</div>
+      </div>
+
+      <h2>Accept the 200-person hiring surge?</h2>
+
+      <div class="pass-route">
+        <div class="route-airport">−179<small>peak shortfall</small></div>
+        <div class="route-line"></div>
+        <div class="route-airport" style="text-align:right;">+200<small>new hires offered</small></div>
+      </div>
+
+      <div class="scenario-box">
+        <strong>The Situation</strong>
+        It's August. You're 179 people short at peak. Corporate offers you 200 new hires next month — but Baltimore's tight labor market means most will be inexperienced. Federal background checks add 4–6 weeks before any new hire can badge in.
+      </div>
+
+      <div class="options">
+        <button class="option" data-choice="A">
+          <span class="option-letter">A</span>
+          <span class="option-body">
+            <span class="option-action">Take all 200</span>
+            <span class="option-detail">Run mandatory training while staffed up. Solve the headcount crisis now.</span>
+          </span>
+        </button>
+        <button class="option" data-choice="B">
+          <span class="option-letter">B</span>
+          <span class="option-body">
+            <span class="option-action">Take 100, pair with veterans</span>
+            <span class="option-detail">Pair each new hire with a veteran from another SW station. Accept the staffing pain longer.</span>
+          </span>
+        </button>
+        <button class="option" data-choice="C">
+          <span class="option-letter">C</span>
+          <span class="option-body">
+            <span class="option-action">Hold the line — protest</span>
+            <span class="option-detail">Argue to Dallas that adding people IS the problem, not the solution.</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <aside class="pass-stub">
+      <div>
+        <div class="stub-label">Passenger</div>
+        <div class="stub-value">M. Hafner</div>
+        <div class="stub-label">Your Vote</div>
+        <div class="stub-vote empty" data-vote-display="2">—</div>
+      </div>
+      <div>
+        <div class="stub-label">Boarding</div>
+        <div class="barcode" aria-hidden="true">
+          <span style="opacity:0.6"></span><span style="opacity:1"></span><span style="opacity:0.3"></span><span style="opacity:0.8"></span><span style="opacity:1"></span><span style="opacity:0.5"></span><span style="opacity:0.2"></span><span style="opacity:1"></span><span style="opacity:0.7"></span><span style="opacity:1"></span><span style="opacity:0.4"></span><span style="opacity:0.9"></span><span style="opacity:0.3"></span><span style="opacity:1"></span><span style="opacity:0.6"></span>
+        </div>
+      </div>
+    </aside>
+  </article>
+
+  <!-- DECISION 3 -->
+  <article class="pass" data-decision="3">
+    <div class="pass-main">
+      <div class="pass-header">
+        <div class="flight-num">
+          DECISION 3 OF 3
+          <strong>OCT 2001 · +7 FLIGHTS</strong>
+        </div>
+        <div class="pass-stamp">Capacity Analysis</div>
+      </div>
+
+      <h2>October's +7 flights — now what?</h2>
+
+      <div class="pass-route">
+        <div class="route-airport">7.9<small>flights / gate today</small></div>
+        <div class="route-line"></div>
+        <div class="route-airport" style="text-align:right;">8.4<small>after October</small></div>
+      </div>
+
+      <div class="scenario-box">
+        <strong>The Situation</strong>
+        Dallas wants 7 daily flights added in October as scheduled. Your gate utilization will hit 8.4 flights/gate/day — well past the industry norm of 5–6. Bag sort is already at capacity. Your supervisors only have 2–3 years tenure.
+      </div>
+
+      <div class="options">
+        <button class="option" data-choice="A">
+          <span class="option-letter">A</span>
+          <span class="option-body">
+            <span class="option-action">Accept the schedule</span>
+            <span class="option-detail">Push the team harder. Add the flights as planned — we'll figure it out.</span>
+          </span>
+        </button>
+        <button class="option" data-choice="B">
+          <span class="option-letter">B</span>
+          <span class="option-body">
+            <span class="option-action">Negotiate a 90-day delay</span>
+            <span class="option-detail">Phase the new flights in only after Phase 1 stabilization is complete.</span>
+          </span>
+        </button>
+        <button class="option" data-choice="C">
+          <span class="option-letter">C</span>
+          <span class="option-body">
+            <span class="option-action">Escalate to Kelleher</span>
+            <span class="option-detail">Argue BWI's capacity problem is a strategic risk to the entire system.</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <aside class="pass-stub">
+      <div>
+        <div class="stub-label">Passenger</div>
+        <div class="stub-value">M. Hafner</div>
+        <div class="stub-label">Your Vote</div>
+        <div class="stub-vote empty" data-vote-display="3">—</div>
+      </div>
+      <div>
+        <div class="stub-label">Boarding</div>
+        <div class="barcode" aria-hidden="true">
+          <span style="opacity:1"></span><span style="opacity:0.4"></span><span style="opacity:0.7"></span><span style="opacity:1"></span><span style="opacity:0.3"></span><span style="opacity:0.9"></span><span style="opacity:0.5"></span><span style="opacity:1"></span><span style="opacity:0.2"></span><span style="opacity:0.8"></span><span style="opacity:1"></span><span style="opacity:0.6"></span><span style="opacity:0.4"></span><span style="opacity:1"></span><span style="opacity:0.7"></span>
+        </div>
+      </div>
+    </aside>
+  </article>
+
+  <!-- SUMMARY -->
+  <section class="summary">
+    <div class="summary-label">★ Your Flight Manifest ★</div>
+    <h3>How would you have flown this case?</h3>
+
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="num">Decision 01</div>
+        <div class="vote empty" data-summary="1">—</div>
+        <div class="label">Flight 110</div>
+      </div>
+      <div class="summary-box">
+        <div class="num">Decision 02</div>
+        <div class="vote empty" data-summary="2">—</div>
+        <div class="label">Hiring surge</div>
+      </div>
+      <div class="summary-box">
+        <div class="num">Decision 03</div>
+        <div class="vote empty" data-summary="3">—</div>
+        <div class="label">October growth</div>
+      </div>
+    </div>
+
+    <div class="pattern-readout">
+      <strong>Pattern Readout</strong>
+      <span id="readout">Cast your three votes above to see what your pattern reveals about how YOU would have managed BWI.</span>
+    </div>
+
+    <button class="reset" id="resetBtn">↻ Clear Itinerary</button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="team">★ Team 1 · Misfit Merits ★</div>
+    <div>Sara Valentine · Devin Collins · Brandon Lindsay · Yavontka Boose-Martin · Fabio De Souza</div>
+    <div style="margin-top:8px;">Operations Management &amp; Supply Chain · Prof. Henrique Correa</div>
+  </footer>
+
+</div>
+
+<script>
+  const votes = { 1: null, 2: null, 3: null };
+
+  const PATTERNS = {
+    'A,A,A': "Local optimization across the board. You ran BWI like a station manager focused on each day's metrics — fast, decisive, but every choice pushed the cost onto the network. The Triple Crown might suffer.",
+    'A,A,B': "Mostly local fixes, then a strategic pivot at the eleventh hour. You'd have hit the symptoms hard before recognizing capacity was the binding constraint.",
+    'A,B,B': "A learning curve in real time. You started reactive, but the workforce decision shifted you toward sequenced capability building — exactly the sand-cone path.",
+    'A,B,C': "You evolved through every framework — local, then capability-building, then strategic. A fast learner's path through the case.",
+    'A,C,B': "Independent thinker. You released early, escalated the workforce decision, and chose the operational pause for October. Unconventional but defensible.",
+    'B,B,B': "Steady, balanced, system-aware. You held connections, paired veterans with newbies, paused growth. This is closest to the team's actual recommendation: B+C across the case.",
+    'B,B,C': "System-aware operator with strategic instincts. You protected the network locally, built capability sequentially, and went over Hafner's head when it mattered most.",
+    'B,C,B': "You saw connections as worth protecting, the workforce gap as bigger than Hafner could solve, and capacity as a sequencing problem. Highly system-aware.",
+    'C,C,C': "Maximum escalation. You treated every decision as bigger than a station manager's job — which is itself a strong analytical claim. Hafner shouldn't have been alone.",
+    'C,B,B': "You named the structural problem on Decision 1 and then moved to operational sequencing. Strategic-first thinking.",
+    'C,A,A': "Strategic on the soft call, then full-throttle on people and growth. An interesting profile — you trust the system to absorb local risk.",
+  };
+
+  function getReadout() {
+    const sig = `${votes[1]},${votes[2]},${votes[3]}`;
+    if (Object.values(votes).some(v => v === null)) {
+      return "Cast your three votes above to see what your pattern reveals about how YOU would have managed BWI.";
+    }
+    if (PATTERNS[sig]) return PATTERNS[sig];
+
+    // Generic readout based on dominant choice
+    const counts = { A: 0, B: 0, C: 0 };
+    Object.values(votes).forEach(v => counts[v]++);
+    const dominant = Object.keys(counts).reduce((a, b) => counts[a] >= counts[b] ? a : b);
+
+    if (dominant === 'A') return "You leaned toward fast, local decisions — preserving Hafner's authority and pushing through. Tactically responsive, but watch for cost cascading into the network.";
+    if (dominant === 'B') return "You leaned toward measured, capability-first decisions — accepting short-term pain to build the operational foundation. Closest to the team's recommendation.";
+    if (dominant === 'C') return "You leaned toward escalation — recognizing BWI's problems as system-design problems, not just station-management problems. Strategically minded.";
+    return "Your pattern is mixed — you treated each decision on its own merits rather than applying a single framework. Adaptive but worth examining for consistency.";
+  }
+
+  function updateUI() {
+    [1, 2, 3].forEach(num => {
+      const stubDisplay = document.querySelector(`[data-vote-display="${num}"]`);
+      const summaryDisplay = document.querySelector(`[data-summary="${num}"]`);
+      const vote = votes[num];
+
+      if (vote) {
+        stubDisplay.textContent = vote;
+        stubDisplay.classList.remove('empty');
+        summaryDisplay.textContent = vote;
+        summaryDisplay.classList.remove('empty');
+      } else {
+        stubDisplay.textContent = '—';
+        stubDisplay.classList.add('empty');
+        summaryDisplay.textContent = '—';
+        summaryDisplay.classList.add('empty');
+      }
+    });
+
+    document.getElementById('readout').textContent = getReadout();
+  }
+
+  document.querySelectorAll('.pass').forEach(pass => {
+    const decisionNum = pass.dataset.decision;
+    pass.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const choice = btn.dataset.choice;
+        votes[decisionNum] = choice;
+
+        // Update visual state of options
+        pass.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        // Trigger pulse animation
+        const stub = document.querySelector(`[data-vote-display="${decisionNum}"]`);
+        stub.style.animation = 'none';
+        void stub.offsetHeight; // force reflow
+        stub.style.animation = '';
+
+        updateUI();
+      });
+    });
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    votes[1] = votes[2] = votes[3] = null;
+    document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+    updateUI();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+
+</body>
+</html>
